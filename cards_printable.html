@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anarchy Game — Printable Card Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0a0a0f;
+  color: #d4cfc6;
+  font-family: 'Courier Prime', monospace;
+  padding: 40px 20px;
+}
+
+h1.page-title {
+  font-family: 'IM Fell English', serif;
+  text-align: center;
+  font-size: 2.4rem;
+  color: #c8b873;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 30px rgba(200, 184, 115, 0.3);
+}
+
+.page-subtitle {
+  text-align: center;
+  color: #666;
+  font-size: 0.85rem;
+  margin-bottom: 50px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.faction-section {
+  margin-bottom: 60px;
+}
+
+.faction-header {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.8rem;
+  text-align: center;
+  padding: 14px 30px;
+  margin-bottom: 30px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative;
+  text-shadow: 0 0 20px currentColor;
+}
+
+.faction-header::before,
+.faction-header::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 80px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.faction-header::before { right: calc(50% + 180px); }
+.faction-header::after { left: calc(50% + 180px); }
+
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* ── CARD ── */
+.card {
+  width: 250px;
+  height: 350px;
+  background: #1a1820;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06);
+  cursor: pointer;
+}
+
+/* ── FULLSCREEN OVERLAY ── */
+#card-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+#card-overlay.show { display: flex; }
+
+#card-overlay .card-full {
+  width: 500px;
+  height: 700px;
+  background: #1a1820;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.9), 0 0 60px rgba(0,0,0,0.5);
+  cursor: default;
+  animation: cardZoomIn 0.3s ease;
+}
+@keyframes cardZoomIn {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#card-overlay .card-full::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 4px solid var(--faction-color);
+  pointer-events: none;
+  z-index: 10;
+}
+
+#card-overlay .card-full .full-header {
+  padding: 16px 20px 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#card-overlay .card-full .full-event-title {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.1rem;
+  font-variant: small-caps;
+  color: var(--faction-color);
+  line-height: 1.3;
+  letter-spacing: 1px;
+}
+#card-overlay .card-full .full-event-date {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 4px;
+}
+
+#card-overlay .card-full .full-image-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #111018;
+}
+#card-overlay .card-full .full-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#card-overlay .card-full .full-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 6rem;
+  background: linear-gradient(135deg, #151320 0%, #1a1828 50%, #151320 100%);
+  color: rgba(255,255,255,0.12);
+}
+
+#card-overlay .card-full .full-body {
+  padding: 12px 20px 8px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+#card-overlay .card-full .full-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+#card-overlay .card-full .full-card-name {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.4rem;
+  color: #e8e0d0;
+  font-weight: bold;
+}
+#card-overlay .card-full .full-rarity {
+  font-size: 1rem;
+  letter-spacing: 2px;
+}
+#card-overlay .card-full .full-effect {
+  font-size: 0.85rem;
+  color: #b0a890;
+  line-height: 1.5;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+#card-overlay .card-full .full-footer {
+  padding: 10px 20px 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+#card-overlay .card-full .full-flavor {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: #807868;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+#card-overlay .card-full .full-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#card-overlay .card-full .full-type-badge {
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+}
+#card-overlay .card-full .full-faction-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--faction-color);
+}
+
+#card-overlay .close-hint {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  color: #555;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+}
+
+.card.legendary {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 20px rgba(200,184,115,0.15), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.card.legendary:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.8), 0 0 35px rgba(200,184,115,0.25), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* Border via outline-like pseudo-element */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 3px solid var(--faction-color);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── HEADER ── */
+.card-header {
+  padding: 6px 10px 4px;
+  text-align: center;
+  min-height: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.card-event-title {
+  font-family: 'IM Fell English', serif;
+  font-size: 0.6rem;
+  font-variant: small-caps;
+  color: var(--faction-color);
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+}
+
+.card-event-date {
+  font-size: 0.5rem;
+  color: #666;
+  margin-top: 1px;
+}
+
+/* ── IMAGE ── */
+.card-image-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #111018;
+  position: relative;
+}
+
+.card-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 3rem;
+  background: linear-gradient(135deg, #151320 0%, #1a1828 50%, #151320 100%);
+  color: rgba(255,255,255,0.15);
+  text-shadow: 0 0 20px rgba(255,255,255,0.08);
+}
+
+/* ── BODY ── */
+.card-body {
+  padding: 5px 10px 4px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.card-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 3px;
+}
+
+.card-name {
+  font-family: 'IM Fell English', serif;
+  font-size: 0.78rem;
+  color: #e8e0d0;
+  font-weight: bold;
+}
+
+.card-rarity {
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+}
+.rarity-common { color: #666; }
+.rarity-uncommon { color: #4a7abf; }
+.rarity-rare { color: #aa5aaa; }
+.rarity-legendary { color: #c8b873; text-shadow: 0 0 6px rgba(200,184,115,0.5); }
+
+.card-effect {
+  font-size: 0.52rem;
+  color: #b0a890;
+  line-height: 1.35;
+  min-height: 26px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  padding-top: 3px;
+}
+
+/* ── FOOTER ── */
+.card-footer {
+  padding: 4px 10px 6px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.card-flavor {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.48rem;
+  color: #807868;
+  line-height: 1.3;
+  max-height: 24px;
+  overflow: hidden;
+}
+
+.card-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-type-badge {
+  font-size: 0.48rem;
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+.type-action {
+  background: rgba(255,255,255,0.08);
+  color: #aaa;
+}
+.type-reaction {
+  background: rgba(200,150,50,0.15);
+  color: #c8a84a;
+}
+
+.card-faction-label {
+  font-size: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--faction-color);
+  opacity: 0.7;
+}
+
+/* ── PRINT ── */
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    padding: 0;
+  }
+  h1.page-title, .page-subtitle { display: none; }
+  .faction-header {
+    color: #333 !important;
+    text-shadow: none;
+    font-size: 1.2rem;
+    break-after: avoid;
+  }
+  .faction-header::before, .faction-header::after { background: #333; }
+  .card {
+    background: #fff;
+    box-shadow: none;
+    border: 2px solid #333;
+    break-inside: avoid;
+    width: 2.5in;
+    height: 3.5in;
+  }
+  .card::before { border-color: #555; }
+  .card-name { color: #111; }
+  .card-effect { color: #333; }
+  .card-flavor { color: #555; }
+  .card-grid {
+    gap: 4px;
+  }
+  .faction-section { margin-bottom: 10px; }
+  .card-placeholder { background: #eee; color: #ccc; }
+}
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Anarchy</h1>
+<p class="page-subtitle">France 1871 &ndash; 1906 &mdash; 53 Cards</p>
+
+<div id="app"></div>
+<div id="card-overlay" onclick="closeFullscreen(event)">
+  <div class="close-hint">CLICK ANYWHERE TO CLOSE</div>
+  <div class="card-full" id="card-full-content" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+const FACTION_COLORS = {
+  'Propagandist': '#5aaa5a',
+  'Organizer': '#aa5aaa',
+  'Militant': '#c4483e',
+  'Govt': '#4a7abf'
+};
+
+const FACTION_EMOJI = {
+  'Propagandist': '\u{1F4F0}',
+  'Organizer': '\u{1F6E1}',
+  'Militant': '\u{1F4A3}',
+  'Govt': '\u{1F3DB}'
+};
+
+const FACTION_ORDER = ['Propagandist', 'Organizer', 'Militant', 'Govt'];
+
+const IMAGE_MAP = {
+  // Press
+  'Print Run': 'Print Run.png',
+  'Inflammatory Article': 'Inflammatory Article.png',
+  'Counter-Narrative': 'Counter-Narrative.png',
+  'Martyrdom Story': 'Martyrdom Story.png',
+  'Narrative Spin': 'Narrative Spin.png',
+  'Exposé': 'Exposé.png',
+  'National Broadsheet': 'National Broadsheet.png',
+  'Leaflet Drop': 'Leaflet Drop.png',
+  'Underground Press': 'Underground Press.png',
+  'Build Press': 'Build Press.png',
+  'Call Election': 'Call Election.png',
+  // Organizer
+  'Move Workers': 'Move Workers.png',
+  'Safe Passage': 'Safe Passage.png',
+  'Underground Railroad': 'Underground Railroad.png',
+  'Build Safe House': 'Build Safe House.png',
+  'Safehouse Upgrade': 'Safehouse Upgrade.png',
+  'Evacuation': 'Evacuation.png',
+  'Smuggle': 'Smuggle.png',
+  'Mutual Aid': 'Mutual Aid.png',
+  'Forge Papers': 'Forge Papers.png',
+  'Recruit Network': 'Recruit Network.png',
+  'General Strike': 'General Strike.png',
+  'Revolution': 'Revolution.png',
+  // Militant
+  'Sabotage': 'Sabotage.png',
+  'Assassination': 'Assassination.png',
+  'Arms Buildup': 'Arms Buildup.png',
+  'Bombing': 'Vaillant bombs the Chamber of Deputies.png',
+  'Propaganda of the Deed': 'Émile Henry bombs Café Terminus.png',
+  'Move Fighters': 'Move Fighters.png',
+  'Scatter': 'Scatter.png',
+  'Dynamite Cache': 'Dynamite Cache.png',
+  'False Flag': 'False Flag.png',
+  'Reprisal': 'Reprisal.png',
+  "Martyr\u2019s Bomb": "Martyr's Bomb.png",
+  'Insurrection': 'Insurrection.png',
+  'Build Arms Cache': 'Build Arms Cache.png',
+  // Government
+  'Patrol': 'Patrol.png',
+  'Propaganda Poster': 'Propaganda Poster.png',
+  'Patriotic Rally': 'Patriotic Rally.png',
+  'Bread Subsidies': 'Bread Subsidies.png',
+  'Garrison': 'Garrison.png',
+  'Infiltrate': 'Infiltrate.png',
+  'Raid': 'Raid.png',
+  'Telegraph': 'Telegraph.png',
+  'Curfew': 'Curfew.png',
+  'Censorship': 'Censorship.png',
+  'Bounty': 'Bounty.png',
+  'Mass Arrest': 'Mass Arrest.png',
+  'Show Trial': 'Show Trial.png',
+  'Informant': 'Informant.png',
+  'Agent Provocateur': 'Agent Provocateur.png',
+  'Crackdown': 'Crackdown.png',
+  'Martial Law': 'Martial Law.png'
+};
+
+const RARITY_STARS = {
+  'common': '',
+  'uncommon': '\u2605',
+  'rare': '\u2605\u2605',
+  'legendary': '\u2605\u2605\u2605'
+};
+
+const TYPE_EMOJI = {
+  'action': '\u2694',
+  'reaction': '\u{1F6E1}'
+};
+
+const CARDS = [
+  {faction:"Propagandist",name:"Print Run",type:"action",rarity:"common",count:3,effect:"Convert 2 loyal\u2192street in city with your press",event:"Le P\u00e8re Peinard newspaper",date:"1889\u20131894",desc:"\u00c9mile Pouget published Le P\u00e8re Peinard, a fiery anarchist newspaper written in Parisian slang that reached thousands of workers and eroded faith in the Republic."},
+  {faction:"Propagandist",name:"Inflammatory Article",type:"action",rarity:"uncommon",count:2,effect:"Convert 3 street\u2192green in city with your press",event:"Ravachol becomes folk hero",date:"1892",desc:"After bomber Ravachol\u2019s arrest, anarchist newspapers turned him into a romantic rebel \u2014 songs were written, his name became a verb (ravacholer = to blow up)."},
+  {faction:"Propagandist",name:"Counter-Narrative",type:"action",rarity:"common",count:2,effect:"Remove 2 suspicion from a city, convert 1 loyal\u2192street",event:"Louise Michel\u2019s defense speeches",date:"1871\u20131883",desc:"Louise Michel, the \u2018Red Virgin of Montmartre,\u2019 turned her own trial into propaganda \u2014 her eloquent courtroom speeches won public sympathy."},
+  {faction:"Propagandist",name:"Leaflet Drop",type:"action",rarity:"common",count:2,effect:"Convert 1 street\u2192green in target city AND 1 in adjacent city",event:"CGT leaflet campaigns",date:"1906",desc:"During the 1906 general strike for the 8-hour day, the CGT distributed millions of leaflets across France, spreading the message far beyond Paris."},
+  {faction:"Propagandist",name:"Narrative Spin",type:"reaction",rarity:"common",count:2,effect:"REACTION: After violence in city with press convert 2 street\u2192green",event:"Press reaction to Vaillant bombing",date:"1893",desc:"When Auguste Vaillant threw a nail bomb into the Chamber of Deputies, anarchist press spun it as the desperate cry of the starving."},
+  {faction:"Propagandist",name:"Martyrdom Story",type:"reaction",rarity:"uncommon",count:1,effect:"REACTION: When any anarchist arrested convert 3 street\u2192green in that city",event:"Execution of Ravachol",date:"1892",desc:"Ravachol went to the guillotine singing \u2018Vive l\u2019anarchie!\u2019 \u2014 his defiant death created more anarchists than his bombs ever did."},
+  {faction:"Propagandist",name:"Expos\u00e9",type:"action",rarity:"uncommon",count:2,effect:"Reveal all govt assets in a city and remove informant",event:"\u00c9mile Zola\u2019s J\u2019Accuse",date:"1898",desc:"Zola\u2019s open letter \u2018J\u2019Accuse...!\u2019 exposed government corruption in the Dreyfus Affair, shaking public faith in the army and judiciary."},
+  {faction:"Propagandist",name:"Move Workers",type:"action",rarity:"common",count:2,effect:"Move up to 2 of your workers to an adjacent city",event:"Louise Michel\u2019s propaganda tours",date:"1880s",desc:"After her return from exile in New Caledonia, Louise Michel toured France tirelessly, speaking to crowds in Lyon, Marseille, and Bordeaux."},
+  {faction:"Propagandist",name:"Underground Press",type:"action",rarity:"uncommon",count:1,effect:"Your press can\u2019t be censored for 3 rounds",event:"Clandestine press during lois sc\u00e9l\u00e9rates",date:"1893\u20131894",desc:"When France passed the \u2018villainous laws\u2019 banning anarchist publications, printers went underground \u2014 secret presses hidden in basements continued publishing."},
+  {faction:"Propagandist",name:"Call Election",type:"action",rarity:"rare",count:1,effect:"Win election where green > loyal+street \u2014 city permanently yours",event:"Anarchist municipal victories",date:"1890s",desc:"Despite theoretical opposition to elections, anarchist-sympathetic candidates won seats in working-class municipalities."},
+  {faction:"Propagandist",name:"National Broadsheet",type:"action",rarity:"legendary",count:1,effect:"Convert 1 loyal\u2192street in EVERY city with press \u2014 need 3+ press cities",event:"Jean Grave\u2019s La Soci\u00e9t\u00e9 Mourante",date:"1893",desc:"Jean Grave\u2019s book \u2018Dying Society and Anarchy\u2019 \u2014 printed cheaply and distributed nationwide \u2014 became the anarchist manifesto that reached every corner of France."},
+  {faction:"Propagandist",name:"Build Press",type:"action",rarity:"common",count:1,effect:"Place a press in a city with 2+ of your workers",event:"Founding of Le Libertaire",date:"1895",desc:"S\u00e9bastien Faure founded Le Libertaire in 1895, establishing a permanent anarchist press that would publish for decades."},
+
+  {faction:"Organizer",name:"Safe Passage",type:"action",rarity:"common",count:3,effect:"Move up to 3 of your workers between adjacent cities",event:"Communard escape networks",date:"1871",desc:"After the fall of the Paris Commune, underground networks smuggled thousands of surviving Communards to Belgium, Switzerland, and London."},
+  {faction:"Organizer",name:"Build Safe House",type:"action",rarity:"common",count:3,effect:"Place safe house in city with 2+ of your workers",event:"Bourses du Travail (Labor Exchanges)",date:"1887\u20131900s",desc:"The Bourses du Travail \u2014 worker-run labor exchanges \u2014 served as meeting halls, libraries, job centers, and secret organizing spaces across France."},
+  {faction:"Organizer",name:"Recruit Network",type:"action",rarity:"uncommon",count:2,effect:"Place 2 workers from reserve into cities with your safe houses",event:"Formation of the CGT",date:"1895",desc:"The Conf\u00e9d\u00e9ration G\u00e9n\u00e9rale du Travail was founded in 1895, creating a national network of trade unions under anarcho-syndicalist leadership."},
+  {faction:"Organizer",name:"Mutual Aid",type:"action",rarity:"common",count:2,effect:"Give 1 worker to another faction in same city \u2014 they draw 1 card",event:"Kropotkin\u2019s Mutual Aid",date:"1902",desc:"Kropotkin\u2019s \u2018Mutual Aid\u2019 argued that cooperation \u2014 not competition \u2014 drives progress. Anarchist groups practiced this: sharing food, housing fugitives."},
+  {faction:"Organizer",name:"Forge Papers",type:"action",rarity:"common",count:2,effect:"Free up to 2 prisoners from jail \u2014 they return as street",event:"Forging papers for fugitive anarchists",date:"1890s",desc:"Skilled forgers in the anarchist movement created false identity documents for comrades fleeing police \u2014 new names, new lives."},
+  {faction:"Organizer",name:"Underground Railroad",type:"action",rarity:"uncommon",count:2,effect:"Move up to 3 workers across entire safe house chain",event:"Escape routes during the lois sc\u00e9l\u00e9rates",date:"1893\u20131894",desc:"A network of safe houses stretching from Paris to the Swiss border shuttled fugitives to safety \u2014 each house knowing only the next link."},
+  {faction:"Organizer",name:"Smuggle",type:"action",rarity:"uncommon",count:1,effect:"Move 1 building between connected safe house cities",event:"Smuggling presses across borders",date:"1890s",desc:"When French police seized printing equipment, anarchists smuggled replacement presses from Belgium and Switzerland \u2014 disassembled, hidden in wagons."},
+  {faction:"Organizer",name:"Safehouse Upgrade",type:"action",rarity:"uncommon",count:1,effect:"Fortify one safe house \u2014 survives first raid",event:"Fortifying the Bourses du Travail",date:"1890s",desc:"Some Bourses du Travail were reinforced with hidden rooms, escape tunnels, and false walls \u2014 designed to protect records and people during raids."},
+  {faction:"Organizer",name:"Evacuation",type:"reaction",rarity:"common",count:2,effect:"REACTION: When raided save 3 workers to adjacent safe house city",event:"Escape during Bloody Week",date:"1871",desc:"During the Semaine Sanglante, Communards fled through sewers and over rooftops as Versaillais troops swept through Paris."},
+  {faction:"Organizer",name:"General Strike",type:"action",rarity:"rare",count:1,effect:"Industrial cities with safe houses: govt loses card draws next round",event:"The 1906 General Strike",date:"1906",desc:"On May 1st 1906, over 200,000 workers across France walked out demanding the 8-hour day. Factories stopped, mines closed, ports went silent."},
+  {faction:"Organizer",name:"Revolution",type:"action",rarity:"legendary",count:1,effect:"ALL safe house cities with 2+ organizer workers rise simultaneously",event:"The Paris Commune",date:"1871",desc:"On March 18, 1871, Paris rose. Workers seized the cannons of Montmartre, soldiers refused to fire, and the government fled to Versailles. For 72 days, Paris governed itself."},
+
+  {faction:"Militant",name:"Arms Buildup",type:"action",rarity:"common",count:3,effect:"Recruit 2 workers from reserve into city with arms cache",event:"National Guard weapons depots",date:"1871",desc:"After the siege of Paris, the National Guard \u2014 200,000 armed working-class men \u2014 kept their weapons. These arsenals became the military foundation of the Commune."},
+  {faction:"Militant",name:"Move Fighters",type:"action",rarity:"common",count:2,effect:"Move up to 2 militants to an adjacent city",event:"Barricade fighters moving between arrondissements",date:"1871",desc:"During the Commune\u2019s defense, fighters moved between barricades across Paris \u2014 reinforcing weak points, carrying ammunition."},
+  {faction:"Militant",name:"Sabotage",type:"action",rarity:"common",count:2,effect:"Destroy 1 garrison \u2014 need 2+ militants \u2014 +2 suspicion \u2014 1 destruction pt",event:"Ravachol\u2019s bombings",date:"1892",desc:"Fran\u00e7ois-Claudius Ravachol bombed the homes of two judges who had sentenced anarchists at Clichy \u2014 destroying government symbols of repression."},
+  {faction:"Militant",name:"Assassination",type:"action",rarity:"uncommon",count:2,effect:"Kill 3 loyalists \u2014 2 street\u2192green \u2014 +2 suspicion \u2014 1 destruction pt",event:"Assassination of President Carnot",date:"1894",desc:"Italian anarchist Sante Caserio stabbed President Carnot in Lyon on June 24, 1894 \u2014 revenge for Carnot\u2019s refusal to pardon Vaillant and \u00c9mile Henry."},
+  {faction:"Militant",name:"Scatter",type:"action",rarity:"common",count:2,effect:"Move all militants from city to adjacent cities \u2014 hit and run",event:"Flight after Ravachol\u2019s arrest",date:"1892",desc:"After Ravachol was identified and arrested at the Restaurant V\u00e9ry, his network scattered \u2014 accomplices fled Paris within hours."},
+  {faction:"Militant",name:"Bombing",type:"action",rarity:"rare",count:2,effect:"Destroy ANY building \u2014 kill 2 \u2014 +3 suspicion \u2014 2 destruction pts",event:"Vaillant bombs the Chamber of Deputies",date:"1893",desc:"On December 9, 1893, Auguste Vaillant hurled a nail bomb from the public gallery into the Chamber of Deputies. No one died, but the attack on parliament terrified the ruling class."},
+  {faction:"Militant",name:"Dynamite Cache",type:"action",rarity:"uncommon",count:1,effect:"Upgrade arms cache \u2014 bombing/sabotage costs 1 less suspicion",event:"\u00c9mile Henry\u2019s bomb workshop",date:"1894",desc:"\u00c9mile Henry built his bombs in a rented room, carefully assembling explosives from chemicals bought at pharmacies \u2014 a one-man weapons factory."},
+  {faction:"Militant",name:"False Flag",type:"action",rarity:"rare",count:1,effect:"Violence framed on govt \u2014 no suspicion \u2014 convert 2 loyal\u2192green",event:"Agent provocateur backfires",date:"1890s",desc:"Police agent provocateurs sometimes staged bombings to justify crackdowns \u2014 but when exposed, these false flags destroyed public trust in the government."},
+  {faction:"Militant",name:"Propaganda of the Deed",type:"action",rarity:"rare",count:1,effect:"Kill 4 people \u2014 each radicalizes 1 street\u2192green \u2014 +5 suspicion \u2014 3 destruction pts",event:"\u00c9mile Henry bombs Caf\u00e9 Terminus",date:"1894",desc:"On February 12, 1894, \u00c9mile Henry threw a bomb into Caf\u00e9 Terminus at Gare Saint-Lazare \u2014 targeting the bourgeoisie directly. He declared \u2018there are no innocent bourgeois.\u2019"},
+  {faction:"Militant",name:"Reprisal",type:"reaction",rarity:"common",count:2,effect:"REACTION: After raid kill 2 loyalists \u2014 1 destruction pt",event:"Ravachol\u2019s revenge for Clichy",date:"1891\u20131892",desc:"The Clichy affair of 1891 \u2014 where police beat arrested anarchists \u2014 directly provoked Ravachol\u2019s bombing campaign. Every act of state violence was answered."},
+  {faction:"Militant",name:"Martyr\u2019s Bomb",type:"reaction",rarity:"rare",count:1,effect:"REACTION: When arrested 1 explodes \u2014 kill 2 loyalists + destroy 1 building \u2014 1 destruction pt",event:"Ravachol\u2019s final defiance",date:"1892",desc:"At his trial, Ravachol remained defiant. An accomplice bombed the Restaurant V\u00e9ry (where he\u2019d been identified) during the trial."},
+  {faction:"Militant",name:"Insurrection",type:"action",rarity:"legendary",count:1,effect:"SEIZE a city \u2014 need 5+ militants and no garrison \u2014 battle loyalists",event:"The Commune seizes Paris",date:"1871",desc:"March 18, 1871: troops sent to seize the cannons on Montmartre mutinied, generals were shot, and the people took the city. Government fled to Versailles."},
+  {faction:"Militant",name:"Build Arms Cache",type:"action",rarity:"common",count:1,effect:"Place arms cache in city with 2+ of your workers",event:"Hidden arsenals of the Belleville quarter",date:"1871",desc:"In working-class Belleville, weapons were stockpiled in basements, workshops, and cellars \u2014 the hidden arsenals that made the Commune\u2019s defense possible."},
+
+  {faction:"Govt",name:"Patrol",type:"action",rarity:"common",count:3,effect:"Investigate a city \u2014 reveals if anarchists are present",event:"Police surveillance of anarchist caf\u00e9s",date:"1890s",desc:"The Paris Prefecture assigned agents to monitor known anarchist meeting places \u2014 caf\u00e9s, bookshops, lecture halls \u2014 filing detailed reports."},
+  {faction:"Govt",name:"Propaganda Poster",type:"action",rarity:"common",count:2,effect:"Convert 2 street\u2192loyal in a city",event:"Anti-anarchist propaganda",date:"1890s",desc:"The government printed posters depicting anarchists as bomb-throwing madmen \u2014 demonizing the movement to keep the public loyal and fearful."},
+  {faction:"Govt",name:"Patriotic Rally",type:"action",rarity:"common",count:2,effect:"Convert 3 street\u2192loyal in a city",event:"Nationalist rallies during Boulanger crisis",date:"1889",desc:"General Boulanger\u2019s nationalist movement drew massive patriotic rallies \u2014 the government used nationalist fervor to counter anarchist influence."},
+  {faction:"Govt",name:"Bread Subsidies",type:"action",rarity:"common",count:2,effect:"Convert 2 green\u2192street \u2014 win back sympathizers",event:"Government bread price controls",date:"1890s",desc:"When bread prices rose and unrest grew, the government subsidized bread \u2014 a direct counter to anarchist claims that the Republic didn\u2019t care about workers."},
+  {faction:"Govt",name:"Garrison",type:"action",rarity:"common",count:3,effect:"Place a garrison \u2014 blocks insurrection",event:"Army garrisons in working-class neighborhoods",date:"1871\u20131890s",desc:"After the Commune, the government permanently stationed troops in working-class areas \u2014 barracks built in Belleville, M\u00e9nilmontant as a constant threat."},
+  {faction:"Govt",name:"Infiltrate",type:"action",rarity:"uncommon",count:2,effect:"Full intel on patrolled city \u2014 see all workers and buildings",event:"Police informants in anarchist circles",date:"1890s",desc:"The S\u00fbret\u00e9 planted agents deep inside anarchist groups \u2014 men who attended every meeting, knew every member, and reported everything."},
+  {faction:"Govt",name:"Raid",type:"action",rarity:"uncommon",count:3,effect:"Destroy 1 building OR arrest 3 workers \u2014 need patrol/infiltrate",event:"Raids on anarchist printing presses",date:"1892\u20131894",desc:"Police conducted predawn raids on anarchist print shops across Paris \u2014 smashing presses, seizing subscriber lists, and arresting everyone found."},
+  {faction:"Govt",name:"Telegraph",type:"action",rarity:"uncommon",count:1,effect:"Patrol 3 adjacent cities at once \u2014 fast intel sweep",event:"Telegraph network for police coordination",date:"1890s",desc:"France\u2019s telegraph network allowed the Prefecture to coordinate simultaneous police operations across multiple cities."},
+  {faction:"Govt",name:"Curfew",type:"action",rarity:"uncommon",count:1,effect:"Block all movement in/out of city for 2 rounds",event:"State of siege declarations",date:"1871",desc:"During and after the Commune, the government declared states of siege \u2014 martial law that imposed curfews, banned meetings."},
+  {faction:"Govt",name:"Censorship",type:"action",rarity:"uncommon",count:1,effect:"Shut down press buildings for 2 rounds",event:"Lois sc\u00e9l\u00e9rates (Villainous Laws)",date:"1893\u20131894",desc:"The three lois sc\u00e9l\u00e9rates gave the government sweeping power to ban anarchist publications and criminalize \u2018propaganda by any means.\u2019"},
+  {faction:"Govt",name:"Bounty",type:"action",rarity:"uncommon",count:1,effect:"Post bounty \u2014 any anarchist can snitch for 2 free workers",event:"Rewards for information on bombers",date:"1892\u20131894",desc:"The government posted substantial rewards for information leading to the arrest of bombers \u2014 tempting desperate people to betray their comrades."},
+  {faction:"Govt",name:"Mass Arrest",type:"action",rarity:"rare",count:1,effect:"Arrest ALL workers in a city \u2014 need 3+ suspicion \u2014 resets suspicion",event:"The Trial of the Thirty (Proc\u00e8s des Trente)",date:"1894",desc:"In 1894, the government arrested 30 leading anarchists in a single sweep \u2014 putting the entire movement on trial. Most were acquitted, embarrassing the state."},
+  {faction:"Govt",name:"Show Trial",type:"action",rarity:"rare",count:1,effect:"Execute 1 prisoner \u2014 2 green\u2192street \u2014 but if 4+ green 2 radicalize",event:"Trial and execution of Ravachol",date:"1892",desc:"Ravachol\u2019s public trial and execution by guillotine was meant to terrify \u2014 but his courage at the scaffold made him a martyr."},
+  {faction:"Govt",name:"Informant",type:"action",rarity:"rare",count:1,effect:"Turn prisoner into informant \u2014 ongoing intel in that city",event:"Turning arrested anarchists",date:"1890s",desc:"Police systematically tried to turn arrested anarchists into informants \u2014 offering freedom in exchange for information. Some broke, creating paranoia."},
+  {faction:"Govt",name:"Agent Provocateur",type:"action",rarity:"rare",count:1,effect:"Place hidden agent \u2014 next anarchist action there auto +3 suspicion",event:"Police provocateurs in anarchist groups",date:"1890s",desc:"The government planted agents provocateurs who encouraged illegal acts \u2014 then used those acts to justify crackdowns."},
+  {faction:"Govt",name:"Crackdown",type:"action",rarity:"legendary",count:1,effect:"Destroy ALL buildings + arrest ALL in a city \u2014 but 3 loyal defect",event:"La Semaine Sanglante (Bloody Week)",date:"1871",desc:"May 21\u201328, 1871: Versaillais troops entered Paris and systematically slaughtered Communards \u2014 an estimated 10,000\u201320,000 killed."},
+  {faction:"Govt",name:"Martial Law",type:"action",rarity:"legendary",count:1,effect:"Shut down region \u2014 no actions 1 round \u2014 but 2 loyal\u2192green each city",event:"State of siege during the Commune",date:"1871",desc:"The Versailles government declared martial law across the Paris region, giving the army absolute authority \u2014 but the brutality drove even moderates toward sympathy with the Commune."}
+];
+
+function getImageSrc(card) {
+  if (IMAGE_MAP[card.name]) {
+    return 'ai_card_image/Card Images/' + IMAGE_MAP[card.name];
+  }
+  return null;
+}
+
+function getPlaceholderEmoji(card) {
+  const emojiMap = {
+    'Inflammatory Article': '\u{1F525}',
+    'Counter-Narrative': '\u{1F5E3}',
+    'Leaflet Drop': '\u{1F4DC}',
+    'Narrative Spin': '\u{1F504}',
+    'Expos\u00e9': '\u{1F50D}',
+    'Move Workers': '\u{1F6B6}',
+    'Underground Press': '\u{1F5A8}',
+    'Call Election': '\u{1F5F3}',
+    'Build Press': '\u{2699}',
+    'Safe Passage': '\u{1F6A2}',
+    'Recruit Network': '\u{1F310}',
+    'Mutual Aid': '\u{1F91D}',
+    'Forge Papers': '\u{1F4DD}',
+    'Underground Railroad': '\u{1F687}',
+    'Smuggle': '\u{1F4E6}',
+    'Safehouse Upgrade': '\u{1F3D7}',
+    'Evacuation': '\u{1F3C3}',
+    'Arms Buildup': '\u{1F52B}',
+    'Move Fighters': '\u{2694}',
+    'Sabotage': '\u{1F4A5}',
+    'Scatter': '\u{1F4A8}',
+    'Dynamite Cache': '\u{1F9E8}',
+    'False Flag': '\u{1F3F4}',
+    'Reprisal': '\u{1F525}',
+    'Martyr\u2019s Bomb': '\u{1F4A3}',
+    'Insurrection': '\u26D4',
+    'Build Arms Cache': '\u{1F4E6}',
+    'Patrol': '\u{1F441}',
+    'Propaganda Poster': '\u{1F4F0}',
+    'Patriotic Rally': '\u{1F1EB}\u{1F1F7}',
+    'Bread Subsidies': '\u{1F35E}',
+    'Garrison': '\u{1F3F0}',
+    'Infiltrate': '\u{1F575}',
+    'Telegraph': '\u{1F4E1}',
+    'Curfew': '\u{1F319}',
+    'Censorship': '\u{1F6AB}',
+    'Bounty': '\u{1F4B0}',
+    'Mass Arrest': '\u26D3',
+    'Informant': '\u{1F5E3}',
+    'Agent Provocateur': '\u{1F3AD}',
+    'Martial Law': '\u2696'
+  };
+  return emojiMap[card.name] || FACTION_EMOJI[card.faction] || '\u2B50';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function truncate(str, maxLen) {
+  if (str.length <= maxLen) return str;
+  return str.substring(0, maxLen - 1) + '\u2026';
+}
+
+function renderCard(card) {
+  const fc = FACTION_COLORS[card.faction];
+  const imgSrc = getImageSrc(card);
+  const rarityClass = 'rarity-' + card.rarity;
+  const rarityText = RARITY_STARS[card.rarity] || '';
+  const typeClass = 'type-' + card.type;
+  const legendaryClass = card.rarity === 'legendary' ? ' legendary' : '';
+
+  const imageHtml = imgSrc
+    ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(card.name)}" onerror="this.parentElement.innerHTML='<div class=\\'card-placeholder\\'>${getPlaceholderEmoji(card)}</div>'">`
+    : `<div class="card-placeholder">${getPlaceholderEmoji(card)}</div>`;
+
+  const flavorText = truncate(card.desc, 120);
+
+  return `
+    <div class="card${legendaryClass}" style="--faction-color: ${fc}" onclick="openFullscreen(${CARDS.indexOf(card)})">
+      <div class="card-header">
+        <div class="card-event-title">${escapeHtml(card.event)}</div>
+        <div class="card-event-date">${escapeHtml(card.date)}</div>
+      </div>
+      <div class="card-image-wrap">
+        ${imageHtml}
+      </div>
+      <div class="card-body">
+        <div class="card-name-row">
+          <span class="card-name">${escapeHtml(card.name)}</span>
+          <span class="card-rarity ${rarityClass}">${rarityText}</span>
+        </div>
+        <div class="card-effect">${escapeHtml(card.effect)}</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-flavor">\u201c${escapeHtml(flavorText)}\u201d</div>
+        <div class="card-meta-row">
+          <span class="card-type-badge ${typeClass}">${card.type}</span>
+          <span class="card-faction-label">${escapeHtml(card.faction)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  for (const faction of FACTION_ORDER) {
+    const factionCards = CARDS.filter(c => c.faction === faction);
+    const fc = FACTION_COLORS[faction];
+    const uniqueCount = factionCards.length;
+    const totalCount = factionCards.reduce((s, c) => s + c.count, 0);
+
+    html += `
+      <div class="faction-section">
+        <div class="faction-header" style="color: ${fc}">
+          ${FACTION_EMOJI[faction]} ${escapeHtml(faction)}
+          <span style="font-size: 0.6em; opacity: 0.6;">(${uniqueCount} unique / ${totalCount} total)</span>
+        </div>
+        <div class="card-grid">
+          ${factionCards.map(renderCard).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  app.innerHTML = html;
+}
+
+render();
+
+function openFullscreen(idx) {
+  const card = CARDS[idx];
+  const fc = FACTION_COLORS[card.faction];
+  const imgSrc = getImageSrc(card);
+  const rarityClass = 'rarity-' + card.rarity;
+  const rarityText = RARITY_STARS[card.rarity] || '';
+  const typeClass = card.type === 'reaction' ? 'type-reaction' : 'type-action';
+
+  const imageHtml = imgSrc
+    ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(card.name)}" onerror="this.parentElement.innerHTML='<div class=\\'full-placeholder\\'>${getPlaceholderEmoji(card)}</div>'">`
+    : `<div class="full-placeholder">${getPlaceholderEmoji(card)}</div>`;
+
+  const el = document.getElementById('card-full-content');
+  el.style.setProperty('--faction-color', fc);
+  el.innerHTML = `
+    <div class="full-header">
+      <div class="full-event-title">${escapeHtml(card.event)}</div>
+      <div class="full-event-date">${escapeHtml(card.date)}</div>
+    </div>
+    <div class="full-image-wrap">${imageHtml}</div>
+    <div class="full-body">
+      <div class="full-name-row">
+        <span class="full-card-name">${escapeHtml(card.name)}</span>
+        <span class="full-rarity ${rarityClass}">${rarityText}</span>
+      </div>
+      <div class="full-effect">${escapeHtml(card.effect)}</div>
+    </div>
+    <div class="full-footer">
+      <div class="full-flavor">\u201c${escapeHtml(card.desc)}\u201d</div>
+      <div class="full-meta-row">
+        <span class="full-type-badge ${typeClass}">${card.type}</span>
+        <span class="full-faction-label">${escapeHtml(card.faction)}</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('card-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFullscreen(e) {
+  document.getElementById('card-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeFullscreen();
+});
+</script>
+</body>
+</html>

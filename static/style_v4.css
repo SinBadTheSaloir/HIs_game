@@ -1,0 +1,663 @@
+/* ─── BASE ─── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #0a0a0f;
+    color: #d4d0c8;
+    font-family: 'Courier New', monospace;
+    overflow-x: hidden;
+}
+
+/* ─── START SCREEN ─── */
+#start-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at center, #1a1018 0%, #0a0a0f 70%);
+}
+.start-container {
+    text-align: center;
+    max-width: 600px;
+    padding: 40px;
+}
+.start-container h1 {
+    font-size: 2.4rem;
+    color: #c4483e;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+.subtitle {
+    color: #8a7a6a;
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+}
+.tagline {
+    color: #6a6a5a;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+#btn-start {
+    background: #c4483e;
+    color: #fff;
+    border: none;
+    padding: 14px 48px;
+    font-size: 1.2rem;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: background 0.2s;
+}
+#btn-start:hover { background: #d45a50; }
+.start-rules {
+    margin-top: 32px;
+    color: #5a5a4a;
+    font-size: 0.8rem;
+    line-height: 1.8;
+}
+.start-rules strong { color: #8a8a7a; }
+
+/* ─── TOP BAR ─── */
+#top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 10px 20px;
+    background: #111118;
+    border-bottom: 1px solid #2a2a35;
+    flex-wrap: wrap;
+}
+.score-section {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+.score-section .label {
+    font-size: 0.7rem;
+    color: #5a5a6a;
+    letter-spacing: 1px;
+}
+.score-section .value {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+.anarchist-score .value { color: #c4483e; }
+.govt-score .value { color: #4a7abf; }
+.actions-section .value { color: #c9b458; }
+.death-counter .value { color: #888; }
+.death-counter .label { color: #666; }
+
+/* ─── COMMUNE BANNER ─── */
+#commune-banner {
+    background: #c4483e;
+    color: #fff;
+    text-align: center;
+    padding: 8px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ─── MAIN AREA ─── */
+#main-area {
+    display: grid;
+    grid-template-columns: 1fr 320px 280px;
+    gap: 0;
+    height: calc(100vh - 160px);
+}
+
+/* ─── MAP ─── */
+#map-panel {
+    padding: 20px;
+    position: relative;
+}
+#map-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #0f0f18;
+    border: 1px solid #1a1a25;
+    border-radius: 4px;
+}
+.city-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 2;
+}
+.city-node:hover { transform: translate(-50%, -50%) scale(1.1); }
+.city-node.selected { z-index: 3; }
+.city-bubble {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid #3a3a4a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #161622;
+    transition: all 0.2s;
+    position: relative;
+}
+.city-node.selected .city-bubble {
+    border-color: #c9b458;
+    box-shadow: 0 0 20px rgba(201, 180, 88, 0.3);
+}
+.city-node.anarchist-controlled .city-bubble {
+    border-color: #c4483e;
+    background: #1a1015;
+}
+.city-node.govt-controlled .city-bubble {
+    border-color: #4a7abf;
+    background: #101520;
+}
+.city-label {
+    font-size: 0.65rem;
+    font-weight: bold;
+    color: #aaa;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+.city-pop {
+    font-size: 0.55rem;
+    color: #666;
+}
+.city-mini-bars {
+    display: flex;
+    gap: 2px;
+    margin-top: 4px;
+}
+.mini-bar {
+    height: 4px;
+    border-radius: 1px;
+    min-width: 3px;
+}
+.mini-bar.street { background: #888; }
+.mini-bar.loyal { background: #4a7abf; }
+.mini-bar.underground { background: #c4483e; }
+.mini-bar.jail { background: #c9b458; }
+.mini-bar.dead { background: #333; }
+
+/* Connection lines */
+.city-connection {
+    position: absolute;
+    background: #1a1a25;
+    height: 1px;
+    transform-origin: 0 0;
+    z-index: 1;
+}
+
+/* ─── CITY DETAIL ─── */
+#city-detail {
+    padding: 20px;
+    border-left: 1px solid #1a1a25;
+    overflow-y: auto;
+}
+#city-detail h2 {
+    font-size: 1.3rem;
+    color: #d4d0c8;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+}
+#city-controller {
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    padding: 4px 8px;
+    display: inline-block;
+    border-radius: 2px;
+}
+#city-controller.anarchist {
+    background: #2a1520;
+    color: #c4483e;
+}
+#city-controller.govt {
+    background: #152030;
+    color: #4a7abf;
+}
+
+/* Zones */
+#city-zones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.zone {
+    padding: 10px;
+    border-radius: 4px;
+    border: 1px solid #2a2a35;
+}
+.zone-street { background: #141418; border-color: #3a3a3a; }
+.zone-loyal { background: #101520; border-color: #2a3a5a; }
+.zone-underground { background: #1a1015; border-color: #4a2a2a; }
+.zone-jail { background: #18160f; border-color: #3a3520; }
+
+.zone-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+.zone-street .zone-label { color: #888; }
+.zone-loyal .zone-label { color: #4a7abf; }
+.zone-underground .zone-label { color: #c4483e; }
+.zone-jail .zone-label { color: #c9b458; }
+
+.zone-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 20px;
+    margin-bottom: 4px;
+}
+.token {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.token.street { background: #777; }
+.token.loyal { background: #4a7abf; }
+.token.underground { background: #c4483e; }
+.token.underground.radicalized {
+    background: #c4483e;
+    box-shadow: 0 0 6px #c4483e;
+}
+.token.jail { background: #c9b458; }
+.token.unknown { background: #444; border: 1px dashed #666; }
+
+.zone-count {
+    font-size: 0.75rem;
+    color: #666;
+    text-align: right;
+}
+
+/* Status bars */
+#city-status-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.sb-label {
+    font-size: 0.6rem;
+    color: #666;
+    letter-spacing: 1px;
+    width: 70px;
+}
+.sb-track {
+    flex: 1;
+    height: 6px;
+    background: #1a1a25;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.sb-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+.sb-suspicion { background: #c9b458; }
+.sb-tension { background: #c4483e; }
+.sb-val { font-size: 0.7rem; color: #888; font-weight: bold; }
+.sb-max { font-size: 0.6rem; color: #444; }
+
+#safe-house-badge {
+    background: #1a2a1a;
+    color: #5aaa5a;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    border: 1px solid #2a4a2a;
+}
+#network-info {
+    font-size: 0.65rem;
+    color: #5a8a5a;
+    padding: 2px 0;
+}
+
+#city-dead {
+    padding: 8px 10px;
+    background: #111;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+.dead-label { color: #666; }
+#city-dead-count { color: #999; font-weight: bold; }
+.dead-detail { color: #555; font-size: 0.7rem; }
+
+/* ─── LOG ─── */
+#log-panel {
+    padding: 16px;
+    border-left: 1px solid #1a1a25;
+    overflow-y: auto;
+    font-size: 0.75rem;
+}
+#log-panel h3 {
+    font-size: 0.7rem;
+    color: #5a5a6a;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+#log-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.log-entry {
+    color: #7a7a6a;
+    line-height: 1.4;
+    padding: 2px 0;
+    border-bottom: 1px solid #1a1a1f;
+}
+.log-entry .log-turn {
+    color: #4a4a4a;
+    font-size: 0.65rem;
+}
+
+/* ─── HAND ─── */
+#hand-area {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #111118;
+    border-top: 1px solid #2a2a35;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 10;
+}
+#hand-label {
+    font-size: 0.65rem;
+    color: #5a5a6a;
+    letter-spacing: 2px;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+}
+#hand-cards {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    overflow-x: auto;
+}
+.hand-card {
+    background: #1a1820;
+    border: 1px solid #2a2a35;
+    border-radius: 4px;
+    padding: 8px 12px;
+    min-width: 160px;
+    max-width: 200px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+.hand-card:hover {
+    border-color: #c9b458;
+    transform: translateY(-4px);
+}
+.hand-card.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.hand-card.disabled:hover {
+    border-color: #2a2a35;
+    transform: none;
+}
+.card-name {
+    font-size: 0.8rem;
+    color: #d4d0c8;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+.card-type {
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+.card-type.influence { color: #5aaa5a; }
+.card-type.attack { color: #c4483e; }
+.card-type.takeover { color: #c9b458; }
+.card-type.reaction { color: #aa5aaa; }
+.card-type.control { color: #4a7abf; }
+.card-type.force { color: #c4483e; }
+.card-type.force_mult { color: #c9b458; }
+.card-desc {
+    font-size: 0.65rem;
+    color: #6a6a5a;
+    font-style: italic;
+}
+.card-cost {
+    font-size: 0.6rem;
+    color: #888;
+    margin-top: 4px;
+}
+
+#hand-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#hand-actions button {
+    background: #1a1a25;
+    border: 1px solid #2a2a35;
+    color: #aaa;
+    padding: 8px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+}
+#hand-actions button:hover {
+    border-color: #c9b458;
+    color: #d4d0c8;
+}
+#btn-end-turn {
+    background: #1a2520 !important;
+    border-color: #2a4a3a !important;
+    color: #5aaa5a !important;
+}
+#btn-end-turn:hover {
+    background: #2a3530 !important;
+    border-color: #4a7a5a !important;
+}
+
+/* ─── MODALS ─── */
+#card-modal, #reaction-modal, #raid-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+.modal-content {
+    background: #16161f;
+    border: 1px solid #2a2a35;
+    border-radius: 4px;
+    padding: 24px;
+    max-width: 420px;
+    width: 90%;
+}
+.modal-content h3 {
+    color: #d4d0c8;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+.modal-content p {
+    color: #8a8a7a;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+.modal-buttons button {
+    background: #1a1a25;
+    border: 1px solid #2a2a35;
+    color: #aaa;
+    padding: 8px 20px;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+}
+.modal-buttons button:first-child {
+    background: #2a1520;
+    border-color: #4a2a2a;
+    color: #c4483e;
+}
+.modal-buttons button:hover { border-color: #c9b458; color: #d4d0c8; }
+
+/* ─── GAME OVER ─── */
+#gameover-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0f;
+}
+.gameover-container {
+    max-width: 600px;
+    padding: 40px;
+    text-align: center;
+}
+#gameover-title {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+#gameover-title.anarchist-win { color: #c4483e; }
+#gameover-title.govt-win { color: #4a7abf; }
+#gameover-reason {
+    color: #8a8a7a;
+    margin-bottom: 32px;
+    font-size: 0.9rem;
+}
+
+#death-toll {
+    text-align: left;
+    background: #111118;
+    border: 1px solid #2a2a35;
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+#death-toll h2 {
+    text-align: center;
+    color: #888;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+}
+.toll-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.85rem;
+    color: #8a8a7a;
+    border-bottom: 1px solid #1a1a1f;
+}
+.toll-row span:last-child {
+    font-weight: bold;
+    color: #d4d0c8;
+}
+.toll-total {
+    border-top: 1px solid #3a3a45;
+    border-bottom: none;
+    margin-top: 8px;
+    padding-top: 10px;
+    font-size: 1rem;
+}
+.toll-total span:last-child { color: #c4483e; font-size: 1.2rem; }
+
+#city-tolls {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.75rem;
+}
+.city-toll {
+    display: flex;
+    justify-content: space-between;
+    color: #5a5a5a;
+    padding: 3px 6px;
+    background: #0a0a0f;
+    border-radius: 2px;
+}
+.city-toll .ct-dead { color: #888; }
+
+#death-log-final {
+    text-align: left;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 24px;
+    padding: 12px;
+    background: #111118;
+    border: 1px solid #1a1a1f;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: #5a5a5a;
+    line-height: 1.6;
+}
+
+.gameover-container > button {
+    background: #c4483e;
+    color: #fff;
+    border: none;
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    letter-spacing: 2px;
+}
+.gameover-container > button:hover { background: #d45a50; }
+
+/* ─── ANIMATIONS ─── */
+.flash-red { animation: flashRed 0.5s ease; }
+@keyframes flashRed {
+    0% { background: #c4483e33; }
+    100% { background: transparent; }
+}
+.flash-blue { animation: flashBlue 0.5s ease; }
+@keyframes flashBlue {
+    0% { background: #4a7abf33; }
+    100% { background: transparent; }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+    #main-area {
+        grid-template-columns: 1fr 280px;
+    }
+    #log-panel { display: none; }
+}
+@media (max-width: 768px) {
+    #main-area {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    #city-detail { border-left: none; border-top: 1px solid #1a1a25; }
+    #hand-area { position: relative; flex-wrap: wrap; }
+}

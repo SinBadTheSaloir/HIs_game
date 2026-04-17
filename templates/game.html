@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Propagande par le Fait</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;700&display=swap');
+        #side-picker h1, .turn-info, .score-value {
+            font-family: 'Crimson Text', Georgia, serif;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Side Picker -->
+    <div id="side-picker">
+        <h1>La Propagande<br>par le Fait</h1>
+        <p class="subtitle">An asymmetric board game of French anarchism vs the state. First to 20 points wins.</p>
+        <div class="side-buttons">
+            <button id="pick-anarchist" class="side-btn anarchist">
+                Anarchist
+                <div class="side-desc">Hidden cells, sabotage, propaganda, revolution</div>
+            </button>
+            <button id="pick-govt" class="side-btn govt">
+                Government
+                <div class="side-desc">Garrisons, raids, order, suppression</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container">
+
+        <!-- Score Bar -->
+        <div id="score-bar">
+            <div class="score-section">
+                <span class="score-label">Anarchist</span>
+                <span class="score-value anarchist">0</span>
+            </div>
+            <div class="score-divider"></div>
+            <div style="text-align:center">
+                <div class="turn-info">Turn 0</div>
+                <div class="winning-score">First to 20</div>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-section">
+                <span class="score-label">Government</span>
+                <span class="score-value govt">0</span>
+            </div>
+            <div class="score-section">
+                <span class="score-food"></span>
+            </div>
+            <div id="commune-banner">PARIS COMMUNE ACTIVE</div>
+            <div id="ww1-banner">WWI DRAIN</div>
+        </div>
+
+        <!-- Map Area -->
+        <div id="map-area">
+            <svg id="map-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
+            <div id="target-prompt"></div>
+            <div id="placement-prompt"></div>
+        </div>
+
+        <!-- Log Panel -->
+        <div id="log-panel">
+            <h3>Turn Log</h3>
+            <div id="log-entries"></div>
+        </div>
+
+        <!-- Card Hand -->
+        <div id="hand-area"></div>
+
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="game-over-overlay"></div>
+
+    <script src="/static/game.js"></script>
+</body>
+</html>

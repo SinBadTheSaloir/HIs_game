@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Propagande par le Fait</title>
+    <link rel="stylesheet" href="/static/style_v4.css">
+</head>
+<body>
+    <div id="app">
+        <!-- START SCREEN -->
+        <div id="start-screen">
+            <div class="start-container">
+                <h1>La Propagande par le Fait</h1>
+                <p class="subtitle">France, 1871–1918</p>
+                <p class="tagline">People are the battlefield. Both sides kill civilians.<br>The death toll is the point.</p>
+                <button id="btn-start" onclick="startGame()">Begin</button>
+                <div class="start-rules">
+                    <p>You play the <strong>Anarchist</strong>. The AI plays the <strong>Government</strong>.</p>
+                    <p>20 turns. 1 card per turn. Cities count at the end. Commune wins instantly.</p>
+                    <p>Every death is counted.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="game-screen" style="display:none">
+            <!-- TOP BAR -->
+            <div id="top-bar">
+                <div class="score-section">
+                    <span class="label">TURN</span>
+                    <span id="turn-num" class="value">1</span>
+                    <span class="label">/ 20</span>
+                </div>
+                <div class="score-section anarchist-score">
+                    <span class="label">ANARCHIST</span>
+                    <span id="a-points" class="value">0</span>
+                    <span class="label">pts</span>
+                    <span class="label">&middot;</span>
+                    <span id="a-cities" class="value" style="font-size:1rem">0</span>
+                    <span class="label">cities</span>
+                </div>
+                <div class="score-section govt-score">
+                    <span class="label">GOVERNMENT</span>
+                    <span id="g-points" class="value">0</span>
+                    <span class="label">pts</span>
+                    <span class="label">&middot;</span>
+                    <span id="g-cities" class="value" style="font-size:1rem">0</span>
+                    <span class="label">cities</span>
+                </div>
+                <div class="score-section death-counter">
+                    <span class="label">DEAD</span>
+                    <span id="total-dead" class="value">0</span>
+                </div>
+            </div>
+
+            <!-- COMMUNE BANNER -->
+            <div id="commune-banner" style="display:none">
+                THE COMMUNE IS DECLARED — HOLD PARIS
+            </div>
+
+            <!-- MAIN AREA -->
+            <div id="main-area">
+                <!-- MAP -->
+                <div id="map-panel">
+                    <div id="map-container">
+                        <!-- Cities rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- CITY DETAIL -->
+                <div id="city-detail" style="display:none">
+                    <h2 id="city-name"></h2>
+                    <div id="city-controller"></div>
+                    <div id="city-zones">
+                        <div class="zone zone-street">
+                            <div class="zone-label">STREET</div>
+                            <div class="zone-tokens" id="zone-street"></div>
+                            <div class="zone-count" id="count-street">0</div>
+                        </div>
+                        <div class="zone zone-loyal">
+                            <div class="zone-label">LOYAL</div>
+                            <div class="zone-tokens" id="zone-loyal"></div>
+                            <div class="zone-count" id="count-loyal">0</div>
+                        </div>
+                        <div class="zone zone-underground">
+                            <div class="zone-label">UNDERGROUND</div>
+                            <div class="zone-tokens" id="zone-underground"></div>
+                            <div class="zone-count" id="count-underground">0</div>
+                        </div>
+                        <div class="zone zone-jail">
+                            <div class="zone-label">JAIL</div>
+                            <div class="zone-tokens" id="zone-jail"></div>
+                            <div class="zone-count" id="count-jail">0</div>
+                        </div>
+                    </div>
+                    <div id="city-status-bars">
+                        <div class="status-bar">
+                            <span class="sb-label">SUSPICION</span>
+                            <div class="sb-track"><div class="sb-fill sb-suspicion" id="bar-suspicion"></div></div>
+                            <span class="sb-val" id="val-suspicion">0</span><span class="sb-max">/5</span>
+                        </div>
+                        <div class="status-bar">
+                            <span class="sb-label">TENSION</span>
+                            <div class="sb-track"><div class="sb-fill sb-tension" id="bar-tension"></div></div>
+                            <span class="sb-val" id="val-tension">0</span><span class="sb-max">/3</span>
+                        </div>
+                        <div id="safe-house-badge" style="display:none">SAFE HOUSE ACTIVE</div>
+                        <div id="network-info"></div>
+                    </div>
+                    <div id="city-dead">
+                        <span class="dead-label">DEAD:</span>
+                        <span id="city-dead-count">0</span>
+                        <span class="dead-detail">(<span id="dead-by-a">0</span> by anarchist, <span id="dead-by-g">0</span> by govt)</span>
+                    </div>
+                </div>
+
+                <!-- LOG -->
+                <div id="log-panel">
+                    <h3>LOG</h3>
+                    <div id="log-entries"></div>
+                </div>
+            </div>
+
+            <!-- HAND -->
+            <div id="hand-area">
+                <div id="hand-label">YOUR HAND</div>
+                <div id="hand-cards"></div>
+                <div id="hand-actions">
+                    <button id="btn-whisper" onclick="doFreeAction()" title="Move 1 street token underground in selected city">WHISPER (free action)</button>
+                    <button id="btn-end-turn" onclick="doEndTurn()">PASS (skip turn)</button>
+                </div>
+            </div>
+
+            <!-- CARD PLAY MODAL -->
+            <div id="card-modal" style="display:none">
+                <div class="modal-content">
+                    <h3 id="modal-card-name"></h3>
+                    <p id="modal-card-desc"></p>
+                    <p id="modal-instructions"></p>
+                    <div id="modal-extra" style="display:none"></div>
+                    <div class="modal-buttons">
+                        <button id="btn-confirm-card" onclick="confirmCard()">PLAY</button>
+                        <button onclick="cancelCard()">CANCEL</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REACTION MODAL -->
+            <div id="reaction-modal" style="display:none">
+                <div class="modal-content">
+                    <h3>REACTION AVAILABLE</h3>
+                    <p id="reaction-desc"></p>
+                    <div class="modal-buttons">
+                        <button id="btn-react" onclick="playReaction()">PLAY MARTYRDOM</button>
+                        <button onclick="skipReaction()">SKIP</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RAID RESULT MODAL -->
+            <div id="raid-modal" style="display:none">
+                <div class="modal-content">
+                    <h3>AI RAID RESULTS</h3>
+                    <div id="raid-results"></div>
+                    <button onclick="closeRaidModal()">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME OVER -->
+        <div id="gameover-screen" style="display:none">
+            <div class="gameover-container">
+                <h1 id="gameover-title"></h1>
+                <p id="gameover-reason"></p>
+                <div id="death-toll">
+                    <h2>THE COST OF THE GAME</h2>
+                    <div class="toll-row">
+                        <span>Killed by Anarchist actions:</span>
+                        <span id="toll-anarchist">0</span>
+                    </div>
+                    <div class="toll-row">
+                        <span>Killed by Government actions:</span>
+                        <span id="toll-govt">0</span>
+                    </div>
+                    <div class="toll-row toll-total">
+                        <span>TOTAL DEAD:</span>
+                        <span id="toll-total">0</span>
+                    </div>
+                    <div class="toll-row">
+                        <span>Survivors:</span>
+                        <span id="toll-survivors">0</span>
+                    </div>
+                    <div id="city-tolls"></div>
+                </div>
+                <div id="death-log-final"></div>
+                <button onclick="location.reload()">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/game_v4.js"></script>
+</body>
+</html>
